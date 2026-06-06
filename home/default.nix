@@ -35,7 +35,6 @@ in {
     packages = with pkgs; [
       # apps
       anki
-      antigravity
       claude-code
       discord
       gimp
@@ -53,6 +52,7 @@ in {
       watchman
       pkgs-unstable.zed-editor
       file-roller
+      vscode
       zoom-us
       syncthing
       syncthingtray
@@ -78,6 +78,9 @@ in {
       # js
       nodejs
       pnpm
+
+      # lean4
+      pkgs-unstable.elan
 
       # markdown
       mdl

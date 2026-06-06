@@ -7,8 +7,26 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "project_panel": {
+    "dock": "left"
+  },
+  "outline_panel": {
+    "dock": "left"
+  },
+  "collaboration_panel": {
+    "dock": "left"
+  },
+  "git_panel": {
+    "dock": "left"
+  },
+  "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
   "show_edit_predictions": true,
   "agent": {
+    "dock": "right",
     "default_model": {
       "effort": "medium",
       "enable_thinking": true,
@@ -18,6 +36,7 @@
     "default_profile": "write",
   },
   "edit_predictions": {
+    "mode": "subtle",
     "disabled_globs": [
       "**/.env*",
       "**/*.pem",
@@ -84,6 +103,9 @@
     },
   },
   "languages": {
+    "Lean 4": {
+      "show_edit_predictions": false
+    },
     "TypeScript": {
       "show_edit_predictions": true,
     },

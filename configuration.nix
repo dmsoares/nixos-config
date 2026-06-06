@@ -198,11 +198,11 @@ in {
     gnome.gnome-keyring.enable = true;
     autorandr.enable = true;
 
-    # upower = {
-    #   enable = true;
-    #   criticalPowerAction = "Hibernate";
-    #   percentageCritical = 5;
-    # };
+    upower = {
+      enable = true;
+      criticalPowerAction = "Hibernate";
+      percentageCritical = 5;
+    };
 
     # Thunar
     gvfs.enable = true; # Mount, trash, and other functionalities
