@@ -2,6 +2,38 @@
 
 This machine only supports s2idle (no S3/deep sleep). Suspend hangs have been observed where the system fails to wake and requires a hard power-off.
 
+## Resolution: suspend-then-hibernate (2026-06)
+
+The "won't wake after a long suspend" and "battery drains fast while suspended"
+problems share one root cause: s2idle (no S3) keeps sipping power, and when the
+battery dies the machine looks like it "won't wake" (it had powered off) and a
+long s2idle also hits an amdgpu resume bug. Fix: hibernate to disk *before* the
+battery is exhausted, via `suspend-then-hibernate`. Config in
+`machines/tuxedo-laptop/configuration.nix`:
+
+- `boot.resumeDevice` → the swap partition (137 GB > 124 GB RAM, so the image
+  fits). **Required to resume from hibernate; only takes effect after a reboot**
+  because it is baked into the initrd.
+- `services.logind.settings.Login.HandleLidSwitch = "suspend-then-hibernate"`.
+- `systemd.sleep.extraConfig`: `HibernateDelaySec=60min` (hard time cap) +
+  `HibernateOnACPower=no` (stay merely suspended while on AC; only count down on
+  battery). The low-battery ACPI `_BTP` alarm hibernates earlier if it fires;
+  the time cap is the proven safety net.
+- `powerManagement.resumeCommands` re-suspend hack updated to call
+  `systemctl suspend-then-hibernate` (not plain `suspend`) so a spurious lid
+  wake re-arms the hibernate timer.
+
+Verified working: `systemctl hibernate` resumes the session; lid-close on
+battery hibernates at the cap and resumes cleanly with no re-suspend loop.
+RTC wake from s2idle works (`rtcwake -m mem -s 30` self-wakes), which is what
+the timer relies on.
+
+### Testing changes to the delay
+`HibernateDelaySec` lives in `sleep.conf`, so a plain `nixos-rebuild switch`
+applies it (no reboot). **Verify the value actually changed** before testing —
+`grep Hibernate /etc/systemd/sleep.conf` — and remember the countdown only runs
+on battery (`HibernateOnACPower=no`), so unplug AC and wait past the full delay.
+
 ## After a hang and hard reboot
 
 ### 1. Read the AMD Smart Trace Buffer
