@@ -125,6 +125,7 @@ in {
 
   # Docker
   virtualisation.docker.enable = true;
+  virtualisation.docker.package = pkgs.docker_29;
   users.extraGroups.docker.members = [ "decio" ];
 
   # Some programs need SUID wrappers, can be configured further or are
