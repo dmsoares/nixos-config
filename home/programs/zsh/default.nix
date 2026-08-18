@@ -3,6 +3,9 @@
 {
   programs.zsh = {
     enable = true;
+    # 26.05 will move this to $XDG_CONFIG_HOME/zsh; pin the legacy home-dir
+    # location so existing ~/.zshrc-relative setup keeps working.
+    dotDir = config.home.homeDirectory;
 
     enableCompletion = true;
     autosuggestion.enable = true;

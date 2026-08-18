@@ -108,7 +108,7 @@ in {
   # Thunar
   programs.thunar = {
     enable = true;
-    plugins = with pkgs.xfce; [ thunar-archive-plugin thunar-volman ];
+    plugins = with pkgs; [ thunar-archive-plugin thunar-volman ];
   };
   programs.xfconf.enable = true;
 
@@ -152,14 +152,14 @@ in {
     libdrm
     pango
     cairo
-    xorg.libX11
-    xorg.libXcomposite
-    xorg.libXdamage
-    xorg.libXext
-    xorg.libXfixes
-    xorg.libXrandr
-    xorg.libxcb
-    xorg.libxshmfence
+    libx11
+    libxcomposite
+    libxdamage
+    libxext
+    libxfixes
+    libxrandr
+    libxcb
+    libxshmfence
     libxkbcommon
     expat
     mesa

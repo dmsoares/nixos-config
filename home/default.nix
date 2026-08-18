@@ -43,7 +43,7 @@ in {
       gscreenshot
       kazam
       insomnia
-      mate.atril
+      atril
       pkgs-unstable.telegram-desktop
       spotify
       emacs
@@ -107,14 +107,14 @@ in {
       ripgrep
       shellcheck
       television
-      xorg.xwininfo
+      xwininfo
       xclip
       zlib
 
       # nix
       nil
       nixd
-      nixfmt-classic
+      nixfmt
 
       # python
       python3
@@ -189,6 +189,9 @@ in {
       extraConfig.gtk-application-prefer-dark-theme = true;
     };
 
+    # 26.05 changed the default to null; pin the legacy value so GTK4 apps
+    # keep using the same theme as GTK3.
+    gtk4.theme = config.gtk.theme;
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
   };
 
