@@ -100,11 +100,13 @@ in {
       libnotify
       libqalculate
       neofetch
+      openssl
       pandoc
       pavucontrol
       peek
       ripgrep
       shellcheck
+      television
       xorg.xwininfo
       xclip
       zlib

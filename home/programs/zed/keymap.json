@@ -7,6 +7,21 @@
 // from the command palette.
 [
   {
+    "bindings": {
+      "ctrl-/": [
+        "task::Spawn",
+        { "task_name": "Television File Finder", "reveal_target": "center" },
+      ],
+    },
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "ctrl-n": ["workspace::SendKeystrokes", "down"],
+      "ctrl-p": ["workspace::SendKeystrokes", "up"],
+    },
+  },
+  {
     "context": "Workspace",
     "bindings": {
       "shift-space w v": "pane::SplitRight",
@@ -36,6 +51,13 @@
       "shift-space b i": "pane::ActivateNextItem",
       "shift-space b l": ["workspace::SendKeystrokes", "shift-space tab enter"],
       "shift-space /": "workspace::NewSearch",
+      "shift-space ?": [
+        "task::Spawn",
+        {
+          "task_name": "Television File Contents Finder",
+          "reveal_target": "center",
+        },
+      ],
       "shift-space S": "project_symbols::Toggle",
       "shift-space s": "outline::Toggle",
       "shift-space tab": "tab_switcher::Toggle",
@@ -76,6 +98,13 @@
       "space b o": "pane::ActivatePreviousItem",
       "space b i": "pane::ActivateNextItem",
       "space /": "workspace::NewSearch",
+      "space ?": [
+        "task::Spawn",
+        {
+          "task_name": "Television File Contents Finder",
+          "reveal_target": "center",
+        },
+      ],
       "space S": "project_symbols::Toggle",
       "space s": "outline::Toggle",
       "space g b": "editor::ToggleGitBlameInline",
