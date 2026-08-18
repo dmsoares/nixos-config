@@ -55,10 +55,10 @@
   #  - low-battery ACPI alarm (_BTP) wakes it to hibernate near low charge, and
   #  - HibernateDelaySec is a hard time cap (whichever comes first).
   # HibernateOnACPower = false keeps it merely suspended while on AC.
-  systemd.sleep.extraConfig = ''
-    HibernateDelaySec=60min
-    HibernateOnACPower=no
-  '';
+  systemd.sleep.settings.Sleep = {
+    HibernateDelaySec = "60min";
+    HibernateOnACPower = false;
+  };
 
   # Prevent lid-close from waking a suspended laptop on battery.
   # On s2idle (no S3), the EC always wakes on lid state change and there is

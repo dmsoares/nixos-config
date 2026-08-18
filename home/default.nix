@@ -99,7 +99,7 @@ in {
       inotify-tools
       libnotify
       libqalculate
-      neofetch
+      fastfetch
       openssl
       pandoc
       pavucontrol
