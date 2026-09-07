@@ -4,31 +4,47 @@
       browser = "google-chrome-stable";
       editor = "zeditor";
       fileManager = "thunar";
+      # layoutmsg commands (cyclenext/cycleprev/focusmaster/swapnext/swapprev/
+      # swapwithmaster) ignore binds:movefocus_cycles_fullscreen (that only
+      # covers the movefocus dispatcher), so fullscreen state has to be
+      # captured and reapplied by hand around the layoutmsg call.
+      layoutMsg = msg:
+        "bash -c '" + "F=$(hyprctl activewindow -j); "
+        + "FS=$(echo \"$F\" | jq -r .fullscreen); "
+        + "FC=$(echo \"$F\" | jq -r .fullscreenClient); "
+        + "hyprctl dispatch layoutmsg \"${msg}\"; "
+        + "if [ \"$FS\" != \"0\" ]; then hyprctl dispatch fullscreenstate \"$FS $FC\"; fi"
+        + "'";
+      cycleFocus = direction: layoutMsg "${direction} loop";
     in [
       # Compositor commands
-      "SUPER_SHIFT, P, pseudo"
+      "SUPER, P, pseudo"
       # "SUPER, S, togglesplit"
       "SUPER, F, togglefloating"
       "SUPER, Q, killactive"
-      "SUPER, Space, fullscreen"
+      # internal 1 = maximize (keeps gaps + bar), client 0 = app is never told
+      # it is fullscreen, so Chromium/Chrome stays out of presentation mode
+      "SUPER, Space, fullscreenstate, 1 0"
+      # true edge-to-edge fullscreen, app aware (for video/games)
+      "SUPER_SHIFT, Space, fullscreen, 0"
       "SUPER, C, centerwindow"
       "SUPER_SHIFT, P, pin"
 
       # Move focus
-      "SUPER, up, layoutmsg, cycleprev loop"
-      "SUPER, K, layoutmsg, cycleprev loop"
-      "SUPER, down, layoutmsg, cyclenext loop"
-      "SUPER, J, layoutmsg, cyclenext loop"
+      "SUPER, up, exec, ${cycleFocus "cycleprev"}"
+      "SUPER, K, exec, ${cycleFocus "cycleprev"}"
+      "SUPER, down, exec, ${cycleFocus "cyclenext"}"
+      "SUPER, J, exec, ${cycleFocus "cyclenext"}"
 
-      "SUPER, M, layoutmsg, focusmaster master"
+      "SUPER, M, exec, ${layoutMsg "focusmaster master"}"
 
       # Move windows
-      "SUPER_SHIFT, up, layoutmsg, swapprev loop"
-      "SUPER_SHIFT, K, layoutmsg, swapprev loop"
-      "SUPER_SHIFT, down, layoutmsg, swapnext loop"
-      "SUPER_SHIFT, J, layoutmsg, swapnext loop"
+      "SUPER_SHIFT, up, exec, ${layoutMsg "swapprev loop"}"
+      "SUPER_SHIFT, K, exec, ${layoutMsg "swapprev loop"}"
+      "SUPER_SHIFT, down, exec, ${layoutMsg "swapnext loop"}"
+      "SUPER_SHIFT, J, exec, ${layoutMsg "swapnext loop"}"
 
-      "SUPER_SHIFT, M, layoutmsg, swapwithmaster master"
+      "SUPER_SHIFT, M, exec, ${layoutMsg "swapwithmaster master"}"
 
       # Cycle through windows
       "SUPER, o, focusworkspaceoncurrentmonitor, previous"
@@ -95,8 +111,8 @@
 
     bindr = [
       # Launcher
-      "SUPER, P, exec, dms ipc spotlight open"
-      "SUPER_SHIFT, P, exec, rofi -modi emoji -show emoji -emoji-mode copy"
+      "SUPER, slash, exec, dms ipc spotlight open"
+      "SUPER_SHIFT, slash, exec, rofi -modi emoji -show emoji -emoji-mode copy"
     ];
 
     bindl = [

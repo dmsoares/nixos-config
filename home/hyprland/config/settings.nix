@@ -47,11 +47,13 @@
     };
 
     dwindle = {
-      pseudotile = true;
       preserve_split = true;
     };
 
-    master = { new_status = "master"; };
+    master = {
+      new_status = "slave";
+      new_on_active = "after";
+    };
 
     decoration = {
       rounding = 0;
@@ -93,7 +95,7 @@
       sensitivity = 0.5; # -1.0 - 1.0, 0 means no modification.
 
       touchpad = {
-        disable_while_typing = true;
+        disable_while_typing = false;
         natural_scroll = true;
         tap-to-click = true;
         tap-and-drag = true;
@@ -107,11 +109,14 @@
       disable_autoreload = true;
       disable_hyprland_logo = true;
       force_default_wallpaper = 0;
-      vfr = true;
+      exit_window_retains_fullscreen = true;
       vrr = 1;
     };
 
-    binds = { allow_workspace_cycles = true; };
+    binds = {
+      allow_workspace_cycles = true;
+      movefocus_cycles_fullscreen = true;
+    };
 
     xwayland = {
       enabled = true;
