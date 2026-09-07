@@ -1,43 +1,40 @@
 {
   wayland.windowManager.hyprland.settings = {
-    windowrulev2 = [
-      "dimaround, class:^(gcr-prompter)$"
-      "dimaround, class:^(polkit-gnome-authentication-agent-1)$"
-      "dimaround, class:^(xdg-desktop-portal-gtk)$"
+    windowrule = [
+      "match:class ^(gcr-prompter)$, dim_around true"
+      "match:class ^(polkit-gnome-authentication-agent-1)$, dim_around true"
+      "match:class ^(xdg-desktop-portal-gtk)$, dim_around true"
 
-      "float, class:^(blueman-manager)$"
-      "float, class:^(com.saivert.pwvucontrol)$"
-      "float, class:^(io.bassi.Amberol)$"
-      "float, class:^(io.github.celluloid_player.Celluloid)$"
-      "float, class:^(mpv)$"
-      "float, class:^(nm-applet)$"
-      "float, class:^(nm-connection-editor)$"
-      "float, class:^(org.gnome.Calculator)$"
-      "float, class:^(org.gnome.Loupe)$"
-      "float, class:^(thunar)$"
-      "float, class:^(xdg-desktop-portal-gtk)$"
-      "workspace Music, class:^(spotify)$"
+      "match:class ^(blueman-manager)$, float true"
+      "match:class ^(com.saivert.pwvucontrol)$, float true"
+      "match:class ^(io.bassi.Amberol)$, float true"
+      "match:class ^(io.github.celluloid_player.Celluloid)$, float true"
+      "match:class ^(mpv)$, float true"
+      "match:class ^(nm-applet)$, float true"
+      "match:class ^(nm-connection-editor)$, float true"
+      "match:class ^(org.gnome.Calculator)$, float true"
+      "match:class ^(org.gnome.Loupe)$, float true"
+      "match:class ^(thunar)$, float true"
+      "match:class ^(xdg-desktop-portal-gtk)$, float true"
+      "match:class ^(spotify)$, workspace name:Music"
 
-      "float, title:^(File Upload)(.*)$"
-      "float, title:^(Library)(.*)$"
-      "float, title:^(Open File)(.*)$"
-      "float, title:^(Open Folder)(.*)$"
-      "float, title:^(Save As)(.*)$"
-      "float, title:^(Select a File)(.*)$"
+      "match:title ^(File Upload)(.*)$, float true"
+      "match:title ^(Library)(.*)$, float true"
+      "match:title ^(Open File)(.*)$, float true"
+      "match:title ^(Open Folder)(.*)$, float true"
+      "match:title ^(Save As)(.*)$, float true"
+      "match:title ^(Select a File)(.*)$, float true"
 
-      "float, title:^([Pp]icture[-s]?[Ii]n[-s]?[Pp]icture)(.*)$"
-      "pin, title:^([Pp]icture[-s]?[Ii]n[-s]?[Pp]icture)(.*)$"
+      "match:title ^([Pp]icture[-s]?[Ii]n[-s]?[Pp]icture)(.*)$, float true, pin true"
 
-      "idleinhibit fullscreen, class:^(.*)$"
-      "idleinhibit fullscreen, title:^(.*)$"
-      "idleinhibit fullscreen, fullscreen:1"
+      "match:class ^(.*)$, idle_inhibit fullscreen"
+      "match:title ^(.*)$, idle_inhibit fullscreen"
+      "match:fullscreen true, idle_inhibit fullscreen"
 
-      "suppressevent maximize, class:.*"
+      "match:class .*, suppress_event maximize"
 
-      "bordersize 0, floating:0, onworkspace:w[tv1]"
-      "rounding 0, floating:0, onworkspace:w[tv1]"
-      "bordersize 0, floating:0, onworkspace:f[1]"
-      "rounding 0, floating:0, onworkspace:f[1]"
+      "match:float false, match:workspace w[tv1], border_size 0, rounding 0"
+      "match:float false, match:workspace f[1], border_size 0, rounding 0"
     ];
 
     workspace = [
