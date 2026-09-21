@@ -10,7 +10,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-vscode-extensions.url = "github:nix-community/nix-vscode-extensions";
-    tuxedo-nixos.url = "github:sund3RRR/tuxedo-nixos";
     hyprland-contrib = {
       url = "github:hyprwm/contrib";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -29,8 +28,7 @@
     };
   };
 
-  outputs = { nixpkgs, nixos-unstable, nixpkgs-unstable, home-manager
-    , tuxedo-nixos, ... }@inputs:
+  outputs = { nixpkgs, nixos-unstable, nixpkgs-unstable, home-manager, ... }@inputs:
     let
       system = "x86_64-linux";
       home = [
@@ -81,7 +79,6 @@
           system = system;
           modules = [
             ./machines/tuxedo-laptop/configuration.nix
-            tuxedo-nixos.nixosModules.default
             { nixpkgs.overlays = [ dms-overlay claude-code ]; }
           ] ++ home;
         };

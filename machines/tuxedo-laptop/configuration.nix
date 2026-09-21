@@ -2,8 +2,24 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ pkgs, lib, ... }:
-
+{ pkgs, ... }:
+# NOTE (2026-09-21): battery charge limiting works, but ONLY via udev.
+#
+# hardware.tuxedo-drivers.settings.charging-profile emits a udev rule
+#   SUBSYSTEM=="platform", DRIVER=="tuxedo_keyboard",
+#   ATTR{charging_profile/charging_profile}="balanced"
+# which applies at device add and holds.  Values: high_capacity | balanced |
+# stationary; "balanced" caps charge near 80%.
+#
+# Do NOT replace this with a script that writes the sysfs file directly.  A
+# shell `echo balanced > .../charging_profile` is accepted and reads back
+# correctly, then reverts to high_capacity in under a second -- measured for
+# both "balanced" and "stationary".  udev's ATTR= write (no trailing newline,
+# applied during the add event) is what actually sticks.  A oneshot unit plus a
+# udev rule on AC events was tried first and did not work for this reason.
+#
+# This pack was already down to 75% of design capacity (60.1 Wh of 80.1 Wh)
+# after ~1 year of charging to 100%.
 {
   imports = [
     # Include the results of the hardware scan.
@@ -31,14 +47,74 @@
   # into the initrd, so a reboot is needed after changing this.
   boot.resumeDevice = "/dev/disk/by-uuid/009757ef-a4d0-4e64-99da-3fc5cdbff273";
 
-  hardware.tuxedo-drivers.enable = true;
-  hardware.tuxedo-control-center.enable = true;
+  hardware.tuxedo-drivers = {
+    enable = true;
+    settings.charging-profile = "balanced";
+  };
 
-  # Fix broken tccd-sleep.service (upstream bug: quoted ExecStart is treated as path).
-  # Empty string first clears the upstream value in the drop-in override.
-  systemd.services.tccd-sleep.serviceConfig = {
-    ExecStart = lib.mkForce [ "" "${pkgs.systemd}/bin/systemctl stop tccd" ];
-    ExecStop = lib.mkForce [ "" "${pkgs.systemd}/bin/systemctl start tccd" ];
+  # tuxedo-rs (tailord) replaces TUXEDO Control Center for fan curves and
+  # keyboard backlight.  It deliberately does NOT manage CPU/EPP or AC-vs-battery
+  # switching -- TLP owns all of that below.  Unlike TCC it lives in nixpkgs
+  # proper, which is what lets the third-party tuxedo-nixos flake input go away.
+  hardware.tuxedo-rs = {
+    enable = true;
+    tailor-gui.enable = true;
+  };
+
+  # ABM (adaptive backlight management) is deliberately left alone.
+  #
+  # /sys/class/drm/card*-eDP-1/amdgpu/panel_power_savings dims the backlight and
+  # compensates in pixel values.  The amdgpu driver auto-selects it by power
+  # source: 0 on AC, 1 on battery.  Measured on battery 2026-09-21, median of 12
+  # samples per level:
+  #   0: 10.86 W   1: 10.09 W (default)   2: 10.08 W   3: 9.32 W   4: 8.80 W
+  # Levels 3 and 4 are worth ~0.77 W and ~1.29 W (~30 and ~50 min of runtime) but
+  # wash out contrast too much to live with.  Level 2 saves nothing measurable.
+  # The driver default was therefore kept.
+  #
+  # To revisit: a oneshot writing the level, plus a udev rule on AC0 change
+  # events (the driver re-applies its own level on every power transition, so a
+  # boot-time write alone does not hold).
+
+  # TLP owns CPU/EPP, platform profile, PCIe ASPM, runtime PM and radio power.
+  # It is a superset of power-profiles-daemon and, unlike PPD, has settings that
+  # reduce power while the CPU is idle -- which is this machine's normal state.
+  # Measured gain on this hardware was modest (~0.4 W out of 11.2 W idle); the
+  # larger win is that the configuration is declarative here rather than living
+  # in mutable /var/lib/tcc state.
+  services.tlp = {
+    enable = true;
+    settings = {
+      # amd_pstate runs in "active" mode (amd-pstate-epp).  The governor must
+      # stay "powersave" for EPP to have any effect -- "performance" would pin
+      # maximum frequency.  CPU_ENERGY_PERF_POLICY is the real lever.
+      CPU_DRIVER_OPMODE_ON_AC = "active";
+      CPU_DRIVER_OPMODE_ON_BAT = "active";
+      CPU_SCALING_GOVERNOR_ON_AC = "powersave";
+      CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
+      CPU_ENERGY_PERF_POLICY_ON_AC = "balance_performance";
+      CPU_ENERGY_PERF_POLICY_ON_BAT = "power";
+
+      # Turbo stays on when unplugged: measurement showed CPU idle power is not
+      # the bottleneck, so cutting boost costs responsiveness for little gain.
+      # Set CPU_BOOST_ON_BAT = 0 if background bursts turn out to dominate.
+      CPU_BOOST_ON_AC = 1;
+      CPU_BOOST_ON_BAT = 1;
+
+      PLATFORM_PROFILE_ON_AC = "balanced";
+      PLATFORM_PROFILE_ON_BAT = "low-power";
+
+      PCIE_ASPM_ON_AC = "default";
+      PCIE_ASPM_ON_BAT = "powersave";
+
+      RUNTIME_PM_ON_AC = "auto";
+      RUNTIME_PM_ON_BAT = "auto";
+
+      WIFI_PWR_ON_AC = "off";
+      WIFI_PWR_ON_BAT = "on";
+
+      USB_AUTOSUSPEND = 1;
+    };
   };
 
   programs.steam.enable = true;

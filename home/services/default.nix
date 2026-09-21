@@ -1,5 +1,5 @@
 { ... }: {
-  imports = [ ./gpg-agent ./tuxedo-control-center.nix ];
+  imports = [ ./gpg-agent ];
 
   services = {
     gnome-keyring = {
