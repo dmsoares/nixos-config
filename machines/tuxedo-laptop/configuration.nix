@@ -57,8 +57,11 @@
   # Power cost should be nil: measured in Sep 2026, the panel never actually
   # entered PSR or Replay on this machine.
   #
-  # acpi.ec_no_wakeup=1 stops EC events (lid open/close, AC plug/unplug) from
-  # waking s2idle; only the power button wakes it.  TUXEDO ships this as
+  # acpi.ec_no_wakeup=1 stops EC events (lid close, AC plug/unplug, keyboard)
+  # from waking s2idle; before, those woke it through the ACPI SCI (IRQ 9).
+  # Lid OPEN still wakes it: the EC pulses the power-button line (GPIO 0,
+  # IRQ 7 via pinctrl_amd), the same path as the power button -- verified
+  # 2026-10-22, every wake logged "GPIO 0 is active".  TUXEDO ships this as
   # tuxedo-fix-no-ec-wakeup.  It replaces a resume hook that re-suspended when
   # the lid was closed on battery: that hook ran ~95 times Aug-Oct 2026 and
   # never once fired, and in the Oct 21 in-bag incident the EC wake itself hung
@@ -68,9 +71,14 @@
     "acpi.ec_no_wakeup=1"
   ];
 
-  # ucsi_acpi was blacklisted in Apr 2026 ("USB-C timeout on resume") with no
-  # logged evidence, and TUXEDO OS does not do it.  Removed 2026-10-22.  If
-  # resume regresses, check `journalctl -k -g ucsi` first and re-blacklist.
+  # ucsi_acpi times out talking to the USB-C controller on every resume:
+  #   ucsi_acpi USBC000:00: failed to re-enable notifications (-110)
+  # 29 times in Mar 2026 (plus GET_CONNECTOR_STATUS failed (-110)), and again
+  # on 3/3 resumes when the blacklist was lifted on 2026-10-22 (kernel 7.2.8).
+  # Cost of the blacklist: no USB-C role/PD info in /sys/class/typec.
+  # Search older boots with `journalctl _TRANSPORT=kernel -g ucsi` -- `-k`
+  # silently limits the search to the current boot.
+  boot.blacklistedKernelModules = [ "ucsi_acpi" ];
 
   # Hibernation resume device (the swap partition).  Required so the kernel
   # knows where to read the saved image back from on boot.  Must be baked
