@@ -164,13 +164,14 @@
   # (/sys/class/power_supply/BAT0/alarm reads 0), so nothing wakes the machine
   # on low charge.  Plain `systemctl suspend` therefore has no escape hatch --
   # route every suspend through suspend-then-hibernate (alias below, DMS's
-  # customPowerActionSuspend in ~/.config/DankMaterialShell/settings.json).
+  # customPowerActionSuspend in home/hyprland/programs/dank-material-shell/
+  # settings.json).
   #
-  # Screen lock on sleep is also a DMS setting in that file, not Nix:
+  # Screen lock on sleep is also a DMS setting in that file:
   # lockBeforeSuspend = true makes DMS hold a logind delay inhibitor and lock
   # the session on PrepareForSleep, covering every sleep path (lid, alias,
   # menu, idle, hibernate).  Check with `systemd-inhibit --list` ("Lock before
-  # suspend").  The HM `settings` option would make the whole file read-only.
+  # suspend").
   #
   # HibernateOnACPower must stay true.  With false, a suspend on AC wakes every
   # HibernateDelaySec only to suspend again -- ~8 s2idle transitions per night

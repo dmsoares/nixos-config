@@ -1,0 +1,30 @@
+{
+  "dankClight": {
+    "enabled": true
+  },
+  "dankBatteryAlerts": {
+    "enabled": true
+  },
+  "nixMonitor": {
+    "enabled": true,
+    "nixpkgsChannel": "nixos-25.11",
+    "showStoreSize": false,
+    "showGenerations": false
+  },
+  "emojiLauncher": {
+    "enabled": true,
+    "pasteOnSelect": true,
+    "recentEmojis": "📷"
+  },
+  "calculator": {
+    "enabled": true,
+    "trigger": "",
+    "calcEngine": "qalc",
+    "noTrigger": true,
+    "persistHistoryOnFile": true
+  },
+  "batteryPlus": {
+    "enabled": true,
+    "timespanHours": 12
+  }
+}

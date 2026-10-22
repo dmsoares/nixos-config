@@ -7,6 +7,12 @@ in {
     config.lib.file.mkOutOfStoreSymlink "${rootPath}/programs/doom";
   xdg.configFile."zed".source =
     config.lib.file.mkOutOfStoreSymlink "${rootPath}/programs/zed";
+  xdg.configFile."television".source =
+    config.lib.file.mkOutOfStoreSymlink "${rootPath}/programs/television";
+  # config.yml only: gh writes it in place (`gh config set`, `gh alias`), which
+  # keeps the link.  hosts.yml holds the auth token and must stay out of git.
+  xdg.configFile."gh/config.yml".source =
+    config.lib.file.mkOutOfStoreSymlink "${rootPath}/programs/gh/config.yml";
 
   programs = {
     bat.enable = true;
