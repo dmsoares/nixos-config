@@ -166,6 +166,12 @@
   # route every suspend through suspend-then-hibernate (alias below, DMS's
   # customPowerActionSuspend in ~/.config/DankMaterialShell/settings.json).
   #
+  # Screen lock on sleep is also a DMS setting in that file, not Nix:
+  # lockBeforeSuspend = true makes DMS hold a logind delay inhibitor and lock
+  # the session on PrepareForSleep, covering every sleep path (lid, alias,
+  # menu, idle, hibernate).  Check with `systemd-inhibit --list` ("Lock before
+  # suspend").  The HM `settings` option would make the whole file read-only.
+  #
   # HibernateOnACPower must stay true.  With false, a suspend on AC wakes every
   # HibernateDelaySec only to suspend again -- ~8 s2idle transitions per night
   # -- and s2idle transitions hang roughly 1 in 20 on this machine (amdgpu/nvme
