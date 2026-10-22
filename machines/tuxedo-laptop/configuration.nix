@@ -25,7 +25,7 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ../../configuration.nix
-    # Temporary: turns s2idle hangs into captured panics.  Remove when done.
+    # Temporary: PM-phase logging for the s2idle hangs.  Remove when done.
     ./suspend-debug.nix
   ];
 
@@ -33,16 +33,41 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Kernel 6.14+ required for Hawk Point APU (ACP 7.0 DMIC, etc.)
+  # Strix Point (Ryzen AI 9 HX 370).  Track the newest kernel: the in-tree
+  # YT6801 Ethernet driver (dwmac-motorcomm) needs 7.0+ and is absent from 6.18
+  # LTS; the Strix Point s2idle ISM deadlock fix needs 7.1.6+; the YT6801
+  # suspend-freeze fix (stmmac "mask interrupts when stopping DMA in suspend")
+  # is in 7.2.x.  TUXEDO's minimum (keyboard after standby) is 6.17.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # NOTE: amd_pmc.enable_stb=1 was here for suspend diagnostics but
   # STB init fails on this machine (ENOMEM), killing the entire amd_pmc
   # driver and making s2idle hang on resume.  Do not re-enable.
-  boot.kernelParams = [ ];
+  #
+  # amdgpu.dcdebugmask=0x610 disables PSR (0x10), PSR-SU (0x200) and Panel
+  # Replay (0x400).  This is TUXEDO's own fix for this exact board: TUXEDO OS's
+  # Tomte installs tuxedo-board-xxkk4nax-xxsp4nax (DMI board_name), whose only
+  # dependency is tuxedo-fix-amdgpu-disable-psr-replay -- and no other board
+  # gets it.  Added 2026-10-22 as a single-variable experiment against the
+  # s2idle hangs (amdgpu pci_pm_suspend never returning, ~5% of cycles); every
+  # resume also logs `handle_hpd_irq_replay_sink DPCD read 0x378 failed`.
+  # Power cost should be nil: measured in Sep 2026, the panel never actually
+  # entered PSR or Replay on this machine.
+  #
+  # acpi.ec_no_wakeup=1 stops EC events (lid open/close, AC plug/unplug) from
+  # waking s2idle; only the power button wakes it.  TUXEDO ships this as
+  # tuxedo-fix-no-ec-wakeup.  It replaces a resume hook that re-suspended when
+  # the lid was closed on battery: that hook ran ~95 times Aug-Oct 2026 and
+  # never once fired, and in the Oct 21 in-bag incident the EC wake itself hung
+  # before the hook could run.  Every avoided wake is one fewer s2idle cycle.
+  boot.kernelParams = [
+    "amdgpu.dcdebugmask=0x610"
+    "acpi.ec_no_wakeup=1"
+  ];
 
-  # Blacklist ucsi_acpi to prevent USB-C controller timeout on resume
-  boot.blacklistedKernelModules = [ "ucsi_acpi" ];
+  # ucsi_acpi was blacklisted in Apr 2026 ("USB-C timeout on resume") with no
+  # logged evidence, and TUXEDO OS does not do it.  Removed 2026-10-22.  If
+  # resume regresses, check `journalctl -k -g ucsi` first and re-blacklist.
 
   # Hibernation resume device (the swap partition).  Required so the kernel
   # knows where to read the saved image back from on boot.  Must be baked
@@ -156,31 +181,15 @@
     alias suspend='systemctl suspend-then-hibernate'
   '';
 
-  # Prevent lid-close from waking a suspended laptop on battery.
-  # On s2idle (no S3), the EC always wakes on lid state change and there is
-  # no LID entry in /proc/acpi/wakeup to disable.  Work around it by
-  # re-suspending immediately when the system resumes with the lid closed
-  # and no AC power (i.e. inside a bag).
-  powerManagement.resumeCommands = ''
-    lid=$(cat /proc/acpi/button/lid/LID1/state | ${pkgs.gawk}/bin/awk '{print $2}')
-    ac=$(cat /sys/class/power_supply/AC0/online)
-    if [ "$lid" = "closed" ] && [ "$ac" = "0" ]; then
-      # brief settle time, then re-suspend.  Use suspend-then-hibernate so a
-      # spurious lid wake re-arms the hibernate timer instead of dropping to
-      # plain suspend (which would drain the battery with no escape hatch).
-      sleep 2
-      systemctl suspend-then-hibernate
-    fi
-  '';
-
   services.atd.enable = true;
 
   services.openssh.enable = true;
 
   services.tailscale.enable = true;
-  environment.systemPackages = [ pkgs.tailscale ];
 
-  # Firmware (includes AMD ACP/DMIC firmware needed for internal microphone)
+  # Firmware (linux-firmware: amdgpu, iwlwifi, ACP, microcode).  This did NOT
+  # fix the internal mic: as of 2026-10-22 the kernel logs
+  # "acp_asoc_acp70.0: No matching ASoC machine driver found" (needs a DMI quirk).
   hardware.enableRedistributableFirmware = true;
 
   # Audio (PipeWire)

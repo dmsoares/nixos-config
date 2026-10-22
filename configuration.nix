@@ -55,7 +55,6 @@ in {
   services.blueman.enable = true;
 
   systemd.services.upower = {
-    enable = true;
     # upowerd reads UPower.conf only at startup and the NixOS module does not
     # restart it when the file changes, so a switch silently kept the old
     # thresholds running (seen 2026-10-16: battery hit 4% with no action).
@@ -132,7 +131,6 @@ in {
   # Docker
   virtualisation.docker.enable = true;
   virtualisation.docker.package = pkgs.docker_29;
-  users.extraGroups.docker.members = [ "decio" ];
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
@@ -203,7 +201,6 @@ in {
 
   services = {
     gnome.gnome-keyring.enable = true;
-    autorandr.enable = true;
 
     upower = {
       enable = true;
@@ -221,11 +218,6 @@ in {
     gvfs.enable = true; # Mount, trash, and other functionalities
     tumbler.enable = true; # Thumbnail support for images
 
-    dbus = {
-      enable = true;
-      packages = [ pkgs.dconf ];
-    };
-
     displayManager = {
       gdm.enable = true;
       defaultSession = "hyprland";
@@ -242,13 +234,6 @@ in {
       autoRepeatInterval = 20;
 
       desktopManager = { xterm.enable = false; };
-
-      xautolock = {
-        enable = true;
-        time = 15;
-        locker = "/run/wrappers/bin/slock";
-        nowlocker = "/run/wrappers/bin/slock";
-      };
     };
 
     libinput = {
@@ -307,8 +292,6 @@ in {
       ALTER DATABASE mydatabase OWNER TO decio;
     '';
   };
-
-  programs.slock.enable = true;
 
   # Open ports in the firewall.
   networking.firewall.allowedTCPPorts = [ 5173 ];
