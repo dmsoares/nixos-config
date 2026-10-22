@@ -32,6 +32,9 @@
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  # The ESP is 511 MB and each distinct kernel+initrd pair is ~41 MB, so
+  # without a cap enough kernel bumps between GCs would fill it.
+  boot.loader.systemd-boot.configurationLimit = 10;
 
   # Strix Point (Ryzen AI 9 HX 370).  Track the newest kernel: the in-tree
   # YT6801 Ethernet driver (dwmac-motorcomm) needs 7.0+ and is absent from 6.18
@@ -183,9 +186,26 @@
 
   services.atd.enable = true;
 
-  services.openssh.enable = true;
+  # SSH is reachable over Tailscale only.  Password login stays on: the only
+  # login since Jul 2026 was keyboard-interactive from a tailnet address, and
+  # there is no authorized_keys.  Before this, port 22 with password auth was
+  # open on whatever Wi-Fi the laptop joined.
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
 
   services.tailscale.enable = true;
+
+  # Firmware updates over LVFS (NVMe, UEFI dbx, USB4 retimers).  The BIOS
+  # itself comes from TUXEDO's EFI updater (N.1.22A24, installed Oct 2026).
+  services.fwupd.enable = true;
+
+  # Start dockerd on first use (socket activation) instead of at boot.  No
+  # container is meant to run unattended here: in Sep 2026 two long-running
+  # structurizr containers caused ~30 W bursts every ~60 s on battery.
+  virtualisation.docker.enableOnBoot = false;
 
   # Firmware (linux-firmware: amdgpu, iwlwifi, ACP, microcode).  This did NOT
   # fix the internal mic: as of 2026-10-22 the kernel logs
