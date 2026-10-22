@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let loginWallpaper = ./home/wallpapers/nix-wallpaper.png;
 in {
   # Hosts file
@@ -54,7 +54,13 @@ in {
   };
   services.blueman.enable = true;
 
-  systemd.services.upower.enable = true;
+  systemd.services.upower = {
+    enable = true;
+    # upowerd reads UPower.conf only at startup and the NixOS module does not
+    # restart it when the file changes, so a switch silently kept the old
+    # thresholds running (seen 2026-10-16: battery hit 4% with no action).
+    restartTriggers = [ config.environment.etc."UPower/UPower.conf".source ];
+  };
 
   users.groups.plugdev = { };
 
@@ -201,8 +207,14 @@ in {
 
     upower = {
       enable = true;
+      # criticalPowerAction fires at percentageAction, not percentageCritical
+      # (that one is only a warning).  The default of 2% is too late for a
+      # worn pack (~75% of design capacity) to reliably finish writing the
+      # hibernation image.
       criticalPowerAction = "Hibernate";
-      percentageCritical = 5;
+      percentageLow = 20;
+      percentageCritical = 10;
+      percentageAction = 7;
     };
 
     # Thunar

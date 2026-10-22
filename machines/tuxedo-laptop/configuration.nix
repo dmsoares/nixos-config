@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 # NOTE (2026-09-21): battery charge limiting works, but ONLY via udev.
 #
 # hardware.tuxedo-drivers.settings.charging-profile emits a udev rule
@@ -25,6 +25,8 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ../../configuration.nix
+    # Temporary: turns s2idle hangs into captured panics.  Remove when done.
+    ./suspend-debug.nix
   ];
 
   # Bootloader.
@@ -127,14 +129,32 @@
 
   # This machine only supports s2idle (no S3/deep), which drains the battery
   # while "suspended" and can die before it ever wakes.  suspend-then-hibernate
-  # suspends first, then hibernates to disk before the battery is exhausted:
-  #  - low-battery ACPI alarm (_BTP) wakes it to hibernate near low charge, and
-  #  - HibernateDelaySec is a hard time cap (whichever comes first).
-  # HibernateOnACPower = false keeps it merely suspended while on AC.
+  # suspends first, then hibernates to disk after HibernateDelaySec.
+  #
+  # That timer is the ONLY safeguard while suspended: UPower is frozen with
+  # everything else, and the firmware never arms the low-battery ACPI alarm
+  # (/sys/class/power_supply/BAT0/alarm reads 0), so nothing wakes the machine
+  # on low charge.  Plain `systemctl suspend` therefore has no escape hatch --
+  # route every suspend through suspend-then-hibernate (alias below, DMS's
+  # customPowerActionSuspend in ~/.config/DankMaterialShell/settings.json).
+  #
+  # HibernateOnACPower must stay true.  With false, a suspend on AC wakes every
+  # HibernateDelaySec only to suspend again -- ~8 s2idle transitions per night
+  # -- and s2idle transitions hang roughly 1 in 20 on this machine (amdgpu/nvme
+  # device suspend never returns; Oct 2026).  Hibernate has been reliable.
+  # Worst case seen: Oct 21, after a night of that loop the laptop was
+  # unplugged and the lid closed (both EC wake events), the transition hung,
+  # and it ran at ~11 W in a bag for an hour, booting next at 85 °C.  Hibernated,
+  # it would have been off.
   systemd.sleep.settings.Sleep = {
     HibernateDelaySec = "60min";
-    HibernateOnACPower = false;
+    HibernateOnACPower = true;
   };
+
+  # Overrides the shared `suspend` alias; mkAfter so this definition wins.
+  environment.interactiveShellInit = lib.mkAfter ''
+    alias suspend='systemctl suspend-then-hibernate'
+  '';
 
   # Prevent lid-close from waking a suspended laptop on battery.
   # On s2idle (no S3), the EC always wakes on lid state change and there is
