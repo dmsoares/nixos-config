@@ -1,4 +1,9 @@
-args@{ config, pkgs, pkgs-unstable, ... }:
+args@{
+  config,
+  pkgs,
+  pkgs-unstable,
+  ...
+}:
 
 let
   username = "decio";
@@ -23,8 +28,13 @@ let
 
   hyprland = import ./hyprland args;
 
-in {
-  imports = [ hyprland ./services ./programs ];
+in
+{
+  imports = [
+    hyprland
+    ./services
+    ./programs
+  ];
 
   # Theme selection — change to "gruvbox-dark" to switch all themed components
   # theme.name = "gruvbox-dark";
@@ -143,11 +153,17 @@ in {
     portal = {
       enable = true;
       extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-      config = { common = { default = [ "gtk" ]; }; };
+      config = {
+        common = {
+          default = [ "gtk" ];
+        };
+      };
     };
   };
 
-  programs = { home-manager.enable = true; };
+  programs = {
+    home-manager.enable = true;
+  };
 
   gtk = {
     enable = true;

@@ -1,4 +1,4 @@
-{ inputs, ... }: {
+{ inputs, pkgs, ... }: {
   imports = [
     inputs.dms.homeModules.dank-material-shell
     inputs.danksearch.homeModules.default
@@ -9,7 +9,7 @@
     enable = true;
 
     plugins = {
-      dankBatteryAlerts.enable = true;
+      batteryPlus.enable = true;
       nixMonitor.enable = true;
       emojiLauncher.enable = true;
       calculator.enable = true;
@@ -17,4 +17,10 @@
   };
 
   programs.dsearch.enable = true;
+
+  home = {
+    packages = with pkgs; [
+      dgop
+    ];
+  };
 }

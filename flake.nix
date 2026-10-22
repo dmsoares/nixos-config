@@ -28,7 +28,14 @@
     };
   };
 
-  outputs = { nixpkgs, nixos-unstable, nixpkgs-unstable, home-manager, ... }@inputs:
+  outputs =
+    {
+      nixpkgs,
+      nixos-unstable,
+      nixpkgs-unstable,
+      home-manager,
+      ...
+    }@inputs:
     let
       system = "x86_64-linux";
       home = [
@@ -53,34 +60,36 @@
           };
         }
       ];
-      dms-overlay = final: prev: {
-        dgop = (import nixpkgs-unstable {
-          system = system;
-          config.allowUnfree = true;
-        }).dgop;
-      };
       claude-code = final: prev: {
-        claude-code = (import nixpkgs-unstable {
-          system = system;
-          config.allowUnfree = true;
-        }).claude-code;
+        claude-code =
+          (import nixpkgs-unstable {
+            system = system;
+            config.allowUnfree = true;
+          }).claude-code;
       };
-    in {
+    in
+    {
       nixosConfigurations = {
         hp-desktop = nixpkgs.lib.nixosSystem {
           system = system;
           modules = [
             ./machines/hp-desktop/configuration.nix
-            { nixpkgs.overlays = [ dms-overlay claude-code ]; }
-          ] ++ home;
+            {
+              nixpkgs.overlays = [ claude-code ];
+            }
+          ]
+          ++ home;
         };
 
         tuxedo-laptop = nixpkgs.lib.nixosSystem {
           system = system;
           modules = [
             ./machines/tuxedo-laptop/configuration.nix
-            { nixpkgs.overlays = [ dms-overlay claude-code ]; }
-          ] ++ home;
+            {
+              nixpkgs.overlays = [ claude-code ];
+            }
+          ]
+          ++ home;
         };
       };
 
