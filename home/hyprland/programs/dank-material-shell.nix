@@ -15,6 +15,9 @@ in
 
   programs.dank-material-shell = {
     enable = true;
+    # Start DMS as a user service with the graphical session.  Upstream made
+    # this opt-in, and nothing in the Hyprland config starts it otherwise.
+    systemd.enable = true;
 
     plugins = {
       batteryPlus.enable = true;
