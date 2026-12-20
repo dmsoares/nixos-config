@@ -7,6 +7,9 @@
 
       "match:class ^(blueman-manager)$, float true"
       "match:class ^(com.saivert.pwvucontrol)$, float true"
+      # DMS settings and other DMS windows; DMS cannot add this rule itself
+      # because this config is generated read-only.
+      "match:class ^(com.danklinux.dms)$, float true"
       "match:class ^(io.bassi.Amberol)$, float true"
       "match:class ^(io.github.celluloid_player.Celluloid)$, float true"
       "match:class ^(mpv)$, float true"
