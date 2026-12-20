@@ -5,8 +5,8 @@ in {
 
   wayland.windowManager.hyprland = {
     enable = true;
-    # 26.05 changed the default to "lua"; this config is written in hyprlang.
-    configType = "hyprlang";
+    # Hyprland 0.57 (nixpkgs 26.11) reads only the Lua config format.
+    configType = "lua";
     systemd = {
       enable = true;
       variables = [ "--all" ];

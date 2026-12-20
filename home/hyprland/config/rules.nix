@@ -1,49 +1,71 @@
+let
+  # One rule per matcher, all with the same effects.
+  forClasses = effects: map (class: { match.class = "^(${class})$"; } // effects);
+  forTitles = effects: map (title: { match.title = title; } // effects);
+in
 {
   wayland.windowManager.hyprland.settings = {
-    windowrule = [
-      "match:class ^(gcr-prompter)$, dim_around true"
-      "match:class ^(polkit-gnome-authentication-agent-1)$, dim_around true"
-      "match:class ^(xdg-desktop-portal-gtk)$, dim_around true"
+    window_rule =
+      forClasses { dim_around = true; } [
+        "gcr-prompter"
+        "polkit-gnome-authentication-agent-1"
+        "xdg-desktop-portal-gtk"
+      ]
+      ++ forClasses { float = true; } [
+        "blueman-manager"
+        "com.saivert.pwvucontrol"
+        # DMS settings and other DMS windows; DMS cannot add this rule itself
+        # because this config is generated read-only.
+        "com.danklinux.dms"
+        "io.bassi.Amberol"
+        "io.github.celluloid_player.Celluloid"
+        "mpv"
+        "nm-applet"
+        "nm-connection-editor"
+        "org.gnome.Calculator"
+        "org.gnome.Loupe"
+        "thunar"
+        "xdg-desktop-portal-gtk"
+      ]
+      ++ forTitles { float = true; } [
+        "^(File Upload)(.*)$"
+        "^(Library)(.*)$"
+        "^(Open File)(.*)$"
+        "^(Open Folder)(.*)$"
+        "^(Save As)(.*)$"
+        "^(Select a File)(.*)$"
+      ]
+      ++ [
+        { match.class = "^(spotify)$"; workspace = "name:Music"; }
 
-      "match:class ^(blueman-manager)$, float true"
-      "match:class ^(com.saivert.pwvucontrol)$, float true"
-      # DMS settings and other DMS windows; DMS cannot add this rule itself
-      # because this config is generated read-only.
-      "match:class ^(com.danklinux.dms)$, float true"
-      "match:class ^(io.bassi.Amberol)$, float true"
-      "match:class ^(io.github.celluloid_player.Celluloid)$, float true"
-      "match:class ^(mpv)$, float true"
-      "match:class ^(nm-applet)$, float true"
-      "match:class ^(nm-connection-editor)$, float true"
-      "match:class ^(org.gnome.Calculator)$, float true"
-      "match:class ^(org.gnome.Loupe)$, float true"
-      "match:class ^(thunar)$, float true"
-      "match:class ^(xdg-desktop-portal-gtk)$, float true"
-      "match:class ^(spotify)$, workspace name:Music"
+        {
+          match.title = "^([Pp]icture[-s]?[Ii]n[-s]?[Pp]icture)(.*)$";
+          float = true;
+          pin = true;
+        }
 
-      "match:title ^(File Upload)(.*)$, float true"
-      "match:title ^(Library)(.*)$, float true"
-      "match:title ^(Open File)(.*)$, float true"
-      "match:title ^(Open Folder)(.*)$, float true"
-      "match:title ^(Save As)(.*)$, float true"
-      "match:title ^(Select a File)(.*)$, float true"
+        # Inhibit idle while any window is fullscreen (video, games).
+        { match.class = ".*"; idle_inhibit = "fullscreen"; }
 
-      "match:title ^([Pp]icture[-s]?[Ii]n[-s]?[Pp]icture)(.*)$, float true, pin true"
+        { match.class = ".*"; suppress_event = "maximize"; }
 
-      "match:class ^(.*)$, idle_inhibit fullscreen"
-      "match:title ^(.*)$, idle_inhibit fullscreen"
-      "match:fullscreen true, idle_inhibit fullscreen"
+        # No border or rounding when a tiled window is alone on its workspace.
+        {
+          match = { float = false; workspace = "w[tv1]"; };
+          border_size = 0;
+          rounding = 0;
+        }
+        {
+          match = { float = false; workspace = "f[1]"; };
+          border_size = 0;
+          rounding = 0;
+        }
+      ];
 
-      "match:class .*, suppress_event maximize"
-
-      "match:float false, match:workspace w[tv1], border_size 0, rounding 0"
-      "match:float false, match:workspace f[1], border_size 0, rounding 0"
-    ];
-
-    workspace = [
-      "w[tv1], gapsout:0, gapsin:0"
-      "f[1], gapsout:0, gapsin:0"
-      "name:Music, persistent:true"
+    workspace_rule = [
+      { workspace = "w[tv1]"; gaps_out = 0; gaps_in = 0; }
+      { workspace = "f[1]"; gaps_out = 0; gaps_in = 0; }
+      { workspace = "name:Music"; persistent = true; }
     ];
   };
 }
