@@ -76,6 +76,18 @@ in {
   # Enable Flakes and the new command-line tool
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
+  # Binary caches for Haskell work: IOG's cache serves haskell.nix builds
+  # (key from https://input-output-hk.github.io/haskell.nix/tutorials/getting-started),
+  # tweag-tricorder serves tricorder (key from app.cachix.org/api/v1/cache/tweag-tricorder).
+  nix.settings.extra-substituters = [
+    "https://cache.iog.io"
+    "https://tweag-tricorder.cachix.org"
+  ];
+  nix.settings.extra-trusted-public-keys = [
+    "hydra.iohk.io:f/Ea+s+dFdN+3Y/G+FDgSq+a5NEWhJGzdjvKNGv0/EQ="
+    "tweag-tricorder.cachix.org-1:PbwYPJ9gF8Wns14ai0sHK3iblqFd5YUrj0zEzGsJ/wg="
+  ];
+
   # List packages installed in system profile. To search, run:
   environment.systemPackages = with pkgs; [
     alacritty
