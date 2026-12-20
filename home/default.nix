@@ -46,7 +46,9 @@ in
       # apps
       anki
       claude-code
+      pkgs-unstable.ccusage
       discord
+      ghostty
       gimp
       godot
       google-chrome
@@ -117,6 +119,7 @@ in
       ripgrep
       shellcheck
       television
+      tmux
       xwininfo
       xclip
       zlib
