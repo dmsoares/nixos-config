@@ -55,6 +55,7 @@ in
       gscreenshot
       kazam
       insomnia
+      (pkgs.callPackage ./pkgs/orca.nix { })
       atril
       pkgs-unstable.telegram-desktop
       spotify
