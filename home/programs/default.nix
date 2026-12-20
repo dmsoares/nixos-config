@@ -1,7 +1,7 @@
 { config, ... }:
 let rootPath = "${config.home.homeDirectory}/nixos-config/home";
 in {
-  imports = [ ./alacritty ./fzf ./git ./neovim ./tmux ./zsh ];
+  imports = [ ./alacritty ./fzf ./ghostty ./git ./neovim ./tmux ./zsh ];
 
   xdg.configFile."doom".source =
     config.lib.file.mkOutOfStoreSymlink "${rootPath}/programs/doom";

@@ -105,7 +105,7 @@ in {
   # Set default editor to neovim
   environment.variables = {
     EDITOR = "nvim";
-    TERMINAL = "alacritty";
+    TERMINAL = "ghostty";
   };
 
   # Aliases

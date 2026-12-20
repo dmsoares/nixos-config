@@ -48,7 +48,6 @@ in
       claude-code
       pkgs-unstable.ccusage
       discord
-      ghostty
       gimp
       godot
       google-chrome
@@ -120,7 +119,6 @@ in
       ripgrep
       shellcheck
       television
-      tmux
       xwininfo
       xclip
       zlib
@@ -137,7 +135,7 @@ in
     sessionVariables = {
       BROWSER = "google-chrome-stable";
       EDITOR = "nvim";
-      TERMINAL = "alacritty";
+      TERMINAL = "ghostty";
     };
 
     pointerCursor = {

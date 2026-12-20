@@ -65,7 +65,7 @@
       "SUPER_SHIFT ALT, bracketright, movecurrentworkspacetomonitor, r"
 
       # Application Shortcuts
-      "SUPER, Return, exec, alacritty"
+      "SUPER, Return, exec, ghostty"
       "SUPER, B, exec, ${browser}"
       "SUPER, U, exec, emacsclient -c -a ''"
       "SUPER_SHIFT, U, exec, ${editor}"
