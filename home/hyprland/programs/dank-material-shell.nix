@@ -50,7 +50,7 @@ in
 
   home = {
     packages = with pkgs; [
-      dgop
+      dux-gop # provides dgop
     ];
   };
 }

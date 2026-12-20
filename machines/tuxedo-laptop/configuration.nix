@@ -234,7 +234,6 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
   };
 
   networking.hostName = "tuxedo-laptop"; # Define your hostname.

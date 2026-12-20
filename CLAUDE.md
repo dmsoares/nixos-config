@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository Overview
 
-A flake-based NixOS configuration managing two machines (`hp-desktop`, `tuxedo-laptop`) with a shared Home Manager user configuration for user `decio`. Uses nixpkgs 25.11 stable with select packages from unstable.
+A flake-based NixOS configuration managing two machines (`hp-desktop`, `tuxedo-laptop`) with a shared Home Manager user configuration for user `decio`. Uses nixpkgs 26.11 stable with select packages from unstable.
 
 ## Common Commands
 

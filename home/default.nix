@@ -70,8 +70,8 @@ in
       syncthingtray
 
       # beam
-      erlang_27
-      elixir
+      beam27Packages.erlang
+      beamPackages.elixir
       pkgs-unstable.gleam
       rebar3
 
@@ -139,6 +139,7 @@ in
     };
 
     pointerCursor = {
+      enable = true;
       gtk.enable = true;
       x11.enable = true;
       name = cursor.name;
